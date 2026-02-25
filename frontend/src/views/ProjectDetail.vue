@@ -1,9 +1,11 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useApi } from '../composables/useApi.js';
+import { useDialog } from '../composables/useDialog.js';
 
 const props = defineProps({ id: String });
 const api = useApi();
+const dialog = useDialog();
 const project = ref(null);
 const showScenarioForm = ref(false);
 const scenarioForm = ref({ name: '', goal: '', precondition: '', expected_flow: '', save_auth: false });
@@ -21,7 +23,12 @@ async function createScenario() {
 }
 
 async function deleteScenario(id) {
-  if (!confirm('このシナリオを削除しますか？')) return;
+  const ok = await dialog.confirm('このシナリオを削除しますか？', {
+    title: 'シナリオの削除',
+    confirmLabel: '削除',
+    variant: 'danger',
+  });
+  if (!ok) return;
   await api.del(`/scenarios/${id}`);
   project.value.scenarios = project.value.scenarios.filter(s => s.id !== id);
 }

@@ -2,9 +2,11 @@
 import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue';
 import { useApi } from '../composables/useApi.js';
 import { useWebSocket } from '../composables/useWebSocket.js';
+import { useDialog } from '../composables/useDialog.js';
 
 const props = defineProps({ sessionId: String });
 const api = useApi();
+const dialog = useDialog();
 const { connected, on, off } = useWebSocket();
 
 const session = ref(null);
@@ -70,7 +72,12 @@ async function resumeCapture() {
 }
 
 async function stopCapture() {
-  if (!confirm('キャプチャを終了しますか？')) return;
+  const ok = await dialog.confirm('キャプチャを終了しますか？', {
+    title: 'キャプチャの終了',
+    confirmLabel: '終了',
+    variant: 'warn',
+  });
+  if (!ok) return;
   await api.post(`/capture/${props.sessionId}/stop`);
 }
 

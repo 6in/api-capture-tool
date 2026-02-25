@@ -1,6 +1,9 @@
 <script setup>
 import { useRouter } from 'vue-router';
+import { useDialog } from './composables/useDialog.js';
+
 const router = useRouter();
+const dialog = useDialog();
 </script>
 
 <template>
@@ -11,6 +14,32 @@ const router = useRouter();
     <main class="main">
       <router-view />
     </main>
+
+    <!-- Global dialog -->
+    <Teleport to="body">
+      <div v-if="dialog.visible.value" class="dialog-overlay" @click.self="dialog.handleCancel()">
+        <div class="dialog-box">
+          <div class="dialog-title">{{ dialog.title.value }}</div>
+          <div class="dialog-message">{{ dialog.message.value }}</div>
+          <div class="dialog-actions">
+            <button
+              v-if="dialog.cancelLabel.value"
+              class="btn"
+              @click="dialog.handleCancel()"
+            >{{ dialog.cancelLabel.value }}</button>
+            <button
+              class="btn"
+              :class="{
+                'btn-danger': dialog.variant.value === 'danger',
+                'btn-warn': dialog.variant.value === 'warn',
+                'btn-primary': dialog.variant.value === 'default',
+              }"
+              @click="dialog.handleConfirm()"
+            >{{ dialog.confirmLabel.value }}</button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -149,6 +178,53 @@ a:hover { text-decoration: underline; }
   border-radius: 12px;
   font-size: 12px;
   color: #3fb950;
+}
+
+/* Dialog */
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.15s ease;
+}
+.dialog-box {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 360px;
+  max-width: 480px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  animation: slideIn 0.15s ease;
+}
+.dialog-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: #e6edf3;
+}
+.dialog-message {
+  font-size: 14px;
+  color: #8b949e;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: scale(0.95) translateY(-8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 .empty { color: #8b949e; font-style: italic; padding: 20px; text-align: center; }

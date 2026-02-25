@@ -1,8 +1,10 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useApi } from '../composables/useApi.js';
+import { useDialog } from '../composables/useDialog.js';
 
 const api = useApi();
+const dialog = useDialog();
 const projects = ref([]);
 const showForm = ref(false);
 const form = ref({ name: '', base_url: '', description: '' });
@@ -22,7 +24,12 @@ async function createProject() {
 }
 
 async function deleteProject(id) {
-  if (!confirm('このプロジェクトを削除しますか？')) return;
+  const ok = await dialog.confirm('このプロジェクトを削除しますか？', {
+    title: 'プロジェクトの削除',
+    confirmLabel: '削除',
+    variant: 'danger',
+  });
+  if (!ok) return;
   await api.del(`/projects/${id}`);
   projects.value = projects.value.filter(p => p.id !== id);
 }

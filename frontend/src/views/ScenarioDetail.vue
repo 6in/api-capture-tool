@@ -2,9 +2,11 @@
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useApi } from '../composables/useApi.js';
+import { useDialog } from '../composables/useDialog.js';
 
 const props = defineProps({ id: String });
 const api = useApi();
+const dialog = useDialog();
 const router = useRouter();
 const scenario = ref(null);
 const editing = ref(false);
@@ -44,7 +46,7 @@ async function startCapture() {
     });
     router.push(`/capture/${session.id}`);
   } catch (err) {
-    alert(err.message);
+    dialog.alert(err.message);
     starting.value = false;
   }
 }

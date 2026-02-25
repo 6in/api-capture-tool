@@ -6,7 +6,7 @@ const props = defineProps({ id: String });
 const api = useApi();
 const project = ref(null);
 const showScenarioForm = ref(false);
-const scenarioForm = ref({ name: '', goal: '', precondition: '', expected_flow: '' });
+const scenarioForm = ref({ name: '', goal: '', precondition: '', expected_flow: '', save_auth: false });
 
 onMounted(async () => {
   project.value = await api.get(`/projects/${props.id}`);
@@ -16,7 +16,7 @@ async function createScenario() {
   if (!scenarioForm.value.name) return;
   const s = await api.post('/scenarios', { ...scenarioForm.value, project_id: props.id });
   project.value.scenarios.unshift(s);
-  scenarioForm.value = { name: '', goal: '', precondition: '', expected_flow: '' };
+  scenarioForm.value = { name: '', goal: '', precondition: '', expected_flow: '', save_auth: false };
   showScenarioForm.value = false;
 }
 
@@ -68,6 +68,17 @@ function methodBadgeClass(method) {
       <div class="form-group">
         <label>想定フロー</label>
         <textarea v-model="scenarioForm.expected_flow" placeholder="想定される画面遷移"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="toggle-label">
+          <span class="toggle-switch" :class="{ active: scenarioForm.save_auth }" @click="scenarioForm.save_auth = !scenarioForm.save_auth">
+            <span class="toggle-knob"></span>
+          </span>
+          <span>認証情報を保存する</span>
+        </label>
+        <div style="color: #8b949e; font-size: 12px; margin-top: 4px;">
+          ONにすると、セッション終了時にCookie・ログイン状態を保存し、次回以降のセッションで自動復元します
+        </div>
       </div>
       <button class="btn btn-primary" @click="createScenario">作成</button>
     </div>

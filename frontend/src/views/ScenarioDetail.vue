@@ -23,6 +23,7 @@ function startEdit() {
     precondition: scenario.value.precondition,
     expected_flow: scenario.value.expected_flow,
     findings: scenario.value.findings,
+    save_auth: scenario.value.save_auth || false,
   };
   editing.value = true;
 }
@@ -94,6 +95,17 @@ function formatDate(d) {
         <label>Findings（調査結果）</label>
         <textarea v-model="editForm.findings" rows="4"></textarea>
       </div>
+      <div class="form-group">
+        <label class="toggle-label">
+          <span class="toggle-switch" :class="{ active: editForm.save_auth }" @click="editForm.save_auth = !editForm.save_auth">
+            <span class="toggle-knob"></span>
+          </span>
+          <span>認証情報を保存する</span>
+        </label>
+        <div style="color: #8b949e; font-size: 12px; margin-top: 4px;">
+          ONにすると、セッション終了時にCookie・ログイン状態を保存し、次回以降のセッションで自動復元します
+        </div>
+      </div>
       <div class="flex gap-8">
         <button class="btn btn-primary" @click="saveEdit">保存</button>
         <button class="btn" @click="editing = false">キャンセル</button>
@@ -117,6 +129,9 @@ function formatDate(d) {
       <div v-if="scenario.findings" class="mb-8">
         <div style="color: #8b949e; font-size: 13px;">Findings</div>
         <div style="white-space: pre-wrap;">{{ scenario.findings }}</div>
+      </div>
+      <div v-if="scenario.save_auth" class="mb-8">
+        <span class="auth-badge">🔐 認証情報を保存</span>
       </div>
     </div>
 

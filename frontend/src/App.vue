@@ -106,6 +106,51 @@ a:hover { text-decoration: underline; }
   color: #e6edf3;
 }
 
+/* Toggle switch */
+.toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: #e6edf3;
+  font-size: 14px;
+}
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  background: #30363d;
+  border-radius: 11px;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.toggle-switch.active {
+  background: #238636;
+}
+.toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background: #e6edf3;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.toggle-switch.active .toggle-knob {
+  transform: translateX(18px);
+}
+.auth-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  background: #1a3a1a;
+  border: 1px solid #238636;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #3fb950;
+}
+
 .empty { color: #8b949e; font-style: italic; padding: 20px; text-align: center; }
 
 .flex { display: flex; }

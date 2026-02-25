@@ -3,6 +3,7 @@
 
 import { chromium } from 'playwright';
 import { createInterface } from 'readline';
+import fs from 'fs';
 
 let browser = null;
 let context = null;
@@ -50,8 +51,22 @@ rl.on('line', async (line) => {
       const ms = msg.params?.ms || 1000;
       await new Promise(r => setTimeout(r, ms));
       send({ method: 'waited', params: { ms }, id: msg.id });
+    } else if (msg.method === 'save_auth') {
+      // 認証状態（Cookie・localStorage等）をファイルに保存
+      if (context && msg.params?.path) {
+        const state = await context.storageState();
+        fs.writeFileSync(msg.params.path, JSON.stringify(state, null, 2));
+        send({ method: 'auth_saved', params: { path: msg.params.path }, id: msg.id });
+      }
     } else if (msg.method === 'stop') {
       capturing = false;
+      // save_auth フラグが立っていれば停止前に認証状態を保存
+      if (sessionConfig.saveAuthPath && context) {
+        try {
+          const state = await context.storageState();
+          fs.writeFileSync(sessionConfig.saveAuthPath, JSON.stringify(state, null, 2));
+        } catch {}
+      }
       await cleanup();
       process.exit(0);
     }
@@ -68,10 +83,18 @@ async function handleInit(params) {
     args: ['--no-sandbox'],
   });
 
-  context = await browser.newContext({
+  // 保存済み認証状態があれば復元
+  const contextOptions = {
     viewport: { width: 1280, height: 800 },
     ignoreHTTPSErrors: true,
-  });
+  };
+  if (params.authStatePath && fs.existsSync(params.authStatePath)) {
+    try {
+      contextOptions.storageState = JSON.parse(fs.readFileSync(params.authStatePath, 'utf-8'));
+    } catch {}
+  }
+
+  context = await browser.newContext(contextOptions);
 
   page = await context.newPage();
 

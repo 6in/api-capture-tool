@@ -35,6 +35,7 @@ CREATE TABLE scenarios (
     expected_flow TEXT DEFAULT '',
     status VARCHAR(20) DEFAULT 'draft' CHECK (status IN ('draft', 'in_progress', 'completed')),
     findings TEXT DEFAULT '',
+    save_auth BOOLEAN DEFAULT false,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );

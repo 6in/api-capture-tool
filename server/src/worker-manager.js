@@ -101,6 +101,10 @@ export async function startSession(scenarioId, memo) {
     workers.delete(session.id);
   });
 
+  // Auth state file path (per project)
+  const authStatePath = resolve(__dirname, `../../data/auth/${project.id}.json`);
+  const saveAuthPath = scenario.save_auth ? authStatePath : null;
+
   // Send init command
   sendToWorker(session.id, {
     method: 'init',
@@ -108,6 +112,8 @@ export async function startSession(scenarioId, memo) {
       sessionId: session.id,
       baseUrl: project.base_url,
       captureFilter: project.capture_filter,
+      authStatePath,        // 復元用: 保存済みなら読み込む
+      saveAuthPath,         // 保存用: save_auth=true なら停止時に保存
     },
   });
 

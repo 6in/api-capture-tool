@@ -7,54 +7,36 @@ Playwrightによるブラウザキャプチャ、Gemini APIによるAI分析、V
 
 ## 技術スタック
 
-- Backend: Node.js + Express + WebSocket (ws)
-- Frontend: Vue.js 3 (Composition API + script setup)
-- DB: PostgreSQL 16 (Docker Compose)
-- Browser Automation: Playwright
-- AI: Gemini API (gemini-2.5-flash)
+- Backend: Node.js + Express + WebSocket (ws) — `server/` (port 3100)
+- Frontend: Vue.js 3 (Composition API + script setup) — `frontend/` (port 3201)
+- DB: PostgreSQL 16 (Docker Compose) — port 5433
+- Browser Automation: Playwright (capture-worker.js 子プロセス)
+- AI: Gemini API (gemini-2.5-flash) ※Phase 2
 - IPC: stdio JSON-RPC (サーバー ↔ Playwrightワーカー間)
-
-## アーキテクチャ
-
-```
-┌─────────────────────┐     WebSocket      ┌──────────────────────┐
-│  管理ダッシュボード   │◄══════════════════►│   Backend (Express)  │
-│  (Vue.js)           │     REST API        │  - セッション管理     │
-│  localhost:3101     │◄──────────────────►│  - Playwright起動/停止 │
-│                     │                     │  - ログ永続化(PG)    │
-└─────────────────────┘                     │  - AI分析ジョブ       │
-                                            │  localhost:3100      │
-                                            └──────────┬───────────┘
-                                                       │ stdio JSON-RPC
-                                                       ▼
-                                            ┌──────────────────────┐
-                                            │  Capture Worker       │
-                                            │  (Playwright子プロセス) │
-                                            │  - response傍受       │
-                                            │  - フィルタリング       │
-                                            └──────────────────────┘
-```
-
-## プロセスモデル
-
-- Playwrightはワーカープロセスとして起動し、メインサーバーとはstdio JSON-RPCで通信
-- ワーカー状態遷移: spawning → ready → capturing → paused → stopped
-- ワーカークラッシュ時: セッションを aborted にし、キャプチャ済みデータは保持
-- 1プロジェクトにつき同時1セッションまで
-
-## ストレージ戦略
-
-- レスポンスボディはDBとは別ファイルで保存 (data/bodies/{session_id}/{call_id}.json)
-- DBには参照パスとプレビュー（先頭1KB）のみ保持
-- 最大ボディサイズ: プロジェクト設定で変更可能（デフォルト500KB）
-- ヘッダーのAuthorizationはマスク保存
 
 ## 開発方針
 
-- Phase 1（現在）: キャプチャ + リアルタイム表示 + DB保存 + ダッシュボード
+- Phase 1（実装済み）: キャプチャ + リアルタイム表示 + DB保存 + ダッシュボード
 - Phase 2: Gemini AI分析統合
 - Phase 3: ドキュメント差分マージ、プロンプトテンプレートUI管理、マルチユーザー
 
-## 詳細要件
+## ドキュメント
 
-requirements.md を参照
+- [docs/architecture.md](docs/architecture.md) — アーキテクチャ・ディレクトリ構成・コマンド体系
+- [docs/requirements.md](docs/requirements.md) — システム要件定義（データモデル・機能要件・非機能要件）
+
+## 起動手順
+
+```bash
+docker compose up -d              # PostgreSQL
+cd server && npm run dev          # Backend (localhost:3100)
+cd frontend && npm run dev        # Frontend (localhost:3201)
+```
+
+## コーディング規約
+
+- ESM (import/export) を使用、CommonJS は不可
+- Vue.js は `<script setup>` + Composition API
+- DB クエリは `server/src/db.js` の pool を使用
+- fire-and-forget な Promise には必ず `.catch()` を付ける
+- Authorization ヘッダー等は `normalize.js` の `maskHeaders()` でマスク

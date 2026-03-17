@@ -4,6 +4,7 @@
 import { chromium } from 'playwright';
 import { createInterface } from 'readline';
 import fs from 'fs';
+import { dirname } from 'path';
 
 let browser = null;
 let context = null;
@@ -16,6 +17,12 @@ const rl = createInterface({ input: process.stdin });
 
 function send(msg) {
   process.stdout.write(JSON.stringify(msg) + '\n');
+}
+
+function saveStorageStateToFile(filePath, state) {
+  // Ensure auth directory exists so cross-scenario restore can work reliably.
+  fs.mkdirSync(dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, JSON.stringify(state, null, 2));
 }
 
 rl.on('line', async (line) => {
@@ -55,7 +62,7 @@ rl.on('line', async (line) => {
       // 認証状態（Cookie・localStorage等）をファイルに保存
       if (context && msg.params?.path) {
         const state = await context.storageState();
-        fs.writeFileSync(msg.params.path, JSON.stringify(state, null, 2));
+        saveStorageStateToFile(msg.params.path, state);
         send({ method: 'auth_saved', params: { path: msg.params.path }, id: msg.id });
       }
     } else if (msg.method === 'stop') {
@@ -64,8 +71,10 @@ rl.on('line', async (line) => {
       if (sessionConfig.saveAuthPath && context) {
         try {
           const state = await context.storageState();
-          fs.writeFileSync(sessionConfig.saveAuthPath, JSON.stringify(state, null, 2));
-        } catch {}
+          saveStorageStateToFile(sessionConfig.saveAuthPath, state);
+        } catch (err) {
+          console.error('[CaptureWorker] Failed to save auth state:', err.message);
+        }
       }
       await cleanup();
       process.exit(0);

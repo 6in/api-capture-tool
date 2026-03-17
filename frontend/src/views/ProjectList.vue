@@ -47,11 +47,11 @@ async function deleteProject(id) {
     <div v-if="showForm" class="card mb-16">
       <div class="form-group">
         <label>プロジェクト名</label>
-        <input v-model="form.name" placeholder="例: 設計情報管理システム" @keyup.enter="createProject" />
+        <input v-model="form.name" placeholder="例: 設計情報管理システム" />
       </div>
       <div class="form-group">
         <label>Base URL</label>
-        <input v-model="form.base_url" placeholder="https://internal.example.com" @keyup.enter="createProject" />
+        <input v-model="form.base_url" placeholder="https://internal.example.com" />
       </div>
       <div class="form-group">
         <label>説明</label>

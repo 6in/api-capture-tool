@@ -4,3 +4,4 @@ data/bodies/
 data/auth/
 .env
 *.log
+*.pid

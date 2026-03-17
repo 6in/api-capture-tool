@@ -142,7 +142,7 @@ function formatDate(d) {
       <h3 class="section-title">キャプチャ開始</h3>
       <div class="form-group">
         <label>セッションメモ</label>
-        <input v-model="sessionMemo" placeholder="このセッションの狙い" @keyup.enter="startCapture" />
+        <input v-model="sessionMemo" placeholder="このセッションの狙い" />
       </div>
       <button class="btn btn-primary" @click="startCapture" :disabled="starting">
         {{ starting ? '起動中...' : 'ブラウザを起動してキャプチャ開始' }}

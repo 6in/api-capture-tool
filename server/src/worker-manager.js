@@ -105,6 +105,10 @@ export async function startSession(scenarioId, memo) {
   const authStatePath = resolve(__dirname, `../../data/auth/${project.id}.json`);
   const saveAuthPath = scenario.save_auth ? authStatePath : null;
 
+  if (saveAuthPath) {
+    await fs.mkdir(dirname(saveAuthPath), { recursive: true });
+  }
+
   // Send init command
   sendToWorker(session.id, {
     method: 'init',

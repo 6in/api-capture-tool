@@ -62,7 +62,7 @@ function methodBadgeClass(method) {
     <div v-if="showScenarioForm" class="card mb-16">
       <div class="form-group">
         <label>シナリオ名</label>
-        <input v-model="scenarioForm.name" placeholder="例: プロジェクト新規登録フロー" @keyup.enter="createScenario" />
+        <input v-model="scenarioForm.name" placeholder="例: プロジェクト新規登録フロー" />
       </div>
       <div class="form-group">
         <label>調査目的</label>

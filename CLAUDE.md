@@ -9,7 +9,7 @@ Playwrightによるブラウザキャプチャ、Gemini APIによるAI分析、V
 
 - Backend: Node.js + Express + WebSocket (ws) — `server/` (port 3100)
 - Frontend: Vue.js 3 (Composition API + script setup) — `frontend/` (port 3201)
-- DB: PostgreSQL 16 (Docker Compose) — port 5433
+- DB: PostgreSQL 16 (Docker Compose) — port 5435
 - Browser Automation: Playwright (capture-worker.js 子プロセス)
 - AI: Gemini API (gemini-2.5-flash) ※Phase 2
 - IPC: stdio JSON-RPC (サーバー ↔ Playwrightワーカー間)

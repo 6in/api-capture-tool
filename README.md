@@ -107,7 +107,7 @@ npm run test:e2e
 |---|---|
 | Backend (Express + WebSocket) | 3100 |
 | Frontend (Vite dev server) | 3201 |
-| PostgreSQL | 5433 |
+| PostgreSQL | 5435 |
 | ダミーテストアプリ (テスト時のみ) | 4000 |
 
 ## ドキュメント

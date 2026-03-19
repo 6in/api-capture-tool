@@ -60,7 +60,7 @@ function formatDate(d) {
 <template>
   <div v-if="scenario">
     <div class="mb-8">
-      <router-link :to="`/project/${scenario.project?.id}`" style="color: #8b949e; font-size: 13px;">
+      <router-link :to="`/project/${scenario.project?.id}`" style="color: var(--color-text-muted); font-size: 13px;">
         ← {{ scenario.project?.name }}
       </router-link>
     </div>
@@ -104,7 +104,7 @@ function formatDate(d) {
           </span>
           <span>認証情報を保存する</span>
         </label>
-        <div style="color: #8b949e; font-size: 12px; margin-top: 4px;">
+        <div style="color: var(--color-text-muted); font-size: 12px; margin-top: 4px;">
           ONにすると、セッション終了時にCookie・ログイン状態を保存し、次回以降のセッションで自動復元します
         </div>
       </div>
@@ -117,19 +117,19 @@ function formatDate(d) {
     <!-- Scenario info -->
     <div v-else class="card mb-16">
       <div v-if="scenario.goal" class="mb-8">
-        <div style="color: #8b949e; font-size: 13px;">調査目的</div>
+        <div style="color: var(--color-text-muted); font-size: 13px;">調査目的</div>
         <div style="white-space: pre-wrap;">{{ scenario.goal }}</div>
       </div>
       <div v-if="scenario.precondition" class="mb-8">
-        <div style="color: #8b949e; font-size: 13px;">前提条件</div>
+        <div style="color: var(--color-text-muted); font-size: 13px;">前提条件</div>
         <div style="white-space: pre-wrap;">{{ scenario.precondition }}</div>
       </div>
       <div v-if="scenario.expected_flow" class="mb-8">
-        <div style="color: #8b949e; font-size: 13px;">想定フロー</div>
+        <div style="color: var(--color-text-muted); font-size: 13px;">想定フロー</div>
         <div style="white-space: pre-wrap;">{{ scenario.expected_flow }}</div>
       </div>
       <div v-if="scenario.findings" class="mb-8">
-        <div style="color: #8b949e; font-size: 13px;">Findings</div>
+        <div style="color: var(--color-text-muted); font-size: 13px;">Findings</div>
         <div style="white-space: pre-wrap;">{{ scenario.findings }}</div>
       </div>
       <div v-if="scenario.save_auth" class="mb-8">

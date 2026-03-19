@@ -69,8 +69,8 @@ async function deleteProject(id) {
           <router-link :to="`/project/${p.id}`" style="font-size: 18px; font-weight: 600;">
             {{ p.name }}
           </router-link>
-          <div style="color: #8b949e; font-size: 13px; margin-top: 4px;">{{ p.base_url }}</div>
-          <div v-if="p.description" style="color: #8b949e; font-size: 13px; margin-top: 4px;">
+          <div style="color: var(--color-text-muted); font-size: 13px; margin-top: 4px;">{{ p.base_url }}</div>
+          <div v-if="p.description" style="color: var(--color-text-muted); font-size: 13px; margin-top: 4px;">
             {{ p.description }}
           </div>
         </div>

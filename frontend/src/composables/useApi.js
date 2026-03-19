@@ -15,11 +15,21 @@ async function request(method, path, body) {
   return res.json();
 }
 
+async function fetchBlob(path) {
+  const res = await fetch(`${BASE}${path}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(err.error || res.statusText);
+  }
+  return res.blob();
+}
+
 export function useApi() {
   return {
     get: (path) => request('GET', path),
     post: (path, body) => request('POST', path, body),
     put: (path, body) => request('PUT', path, body),
     del: (path) => request('DELETE', path),
+    getBlob: (path) => fetchBlob(path),
   };
 }

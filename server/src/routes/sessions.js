@@ -1,6 +1,10 @@
 import { Router } from 'express';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { readFile } from 'fs/promises';
 import pool from '../db.js';
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
 const router = Router();
 
 // Get session with calls
@@ -43,6 +47,27 @@ router.get('/:sessionId/calls/:callId', async (req, res) => {
   );
   if (!rows.length) return res.status(404).json({ error: 'Not found' });
   res.json(rows[0]);
+});
+
+// Download full response body
+router.get('/:sessionId/calls/:callId/response-body', async (req, res) => {
+  const { rows } = await pool.query(
+    'SELECT response_body_path, url_path, method FROM captured_calls WHERE id = $1 AND session_id = $2',
+    [req.params.callId, req.params.sessionId]
+  );
+  if (!rows.length) return res.status(404).json({ error: 'Not found' });
+  if (!rows[0].response_body_path) return res.status(404).json({ error: 'No response body saved' });
+
+  const absPath = resolve(__dirname, '../../../', rows[0].response_body_path);
+  try {
+    const data = await readFile(absPath, 'utf-8');
+    const filename = `${rows[0].method}_${rows[0].url_path.replace(/\//g, '_')}.json`;
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(data);
+  } catch {
+    res.status(404).json({ error: 'Response body file not found' });
+  }
 });
 
 // Update call memo

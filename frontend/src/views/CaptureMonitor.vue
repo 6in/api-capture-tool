@@ -131,6 +131,29 @@ const filteredCalls = computed(() => {
   );
 });
 
+const isPreviewTruncated = computed(() => {
+  if (!selectedCall.value?.response_body_preview) return false;
+  const raw = typeof selectedCall.value.response_body_preview === 'string'
+    ? selectedCall.value.response_body_preview
+    : JSON.stringify(selectedCall.value.response_body_preview);
+  return raw.length >= 1024;
+});
+
+async function downloadResponseBody() {
+  if (!selectedCall.value) return;
+  const url = `/api/sessions/${props.sessionId}/calls/${selectedCall.value.id}/response-body`;
+  try {
+    const blob = await api.getBlob(url);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${selectedCall.value.method}_${selectedCall.value.url_path.replace(/\//g, '_')}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } catch {
+    dialog.alert('レスポンスボディのダウンロードに失敗しました');
+  }
+}
+
 const jsonCopied = ref(false);
 
 async function copyCallAsJson() {
@@ -292,7 +315,17 @@ async function copyCallAsJson() {
           </div>
 
           <div class="mb-8" v-if="selectedCall.response_body_preview">
-            <div style="color: #8b949e; font-size: 12px;">レスポンスボディ（プレビュー）</div>
+            <div class="flex-between">
+              <div style="color: var(--color-text-muted); font-size: 12px;">
+                レスポンスボディ（プレビュー<span v-if="isPreviewTruncated"> · 1024文字で切り詰め</span>）
+              </div>
+              <button
+                v-if="selectedCall.response_body_path"
+                class="btn"
+                style="font-size: 11px; padding: 2px 8px;"
+                @click="downloadResponseBody"
+              >フルボディをダウンロード</button>
+            </div>
             <pre style="background: var(--color-bg-input); padding: 8px; border-radius: 4px; font-size: 12px; overflow-x: auto; max-height: 300px;">{{ typeof selectedCall.response_body_preview === 'string' ? selectedCall.response_body_preview : JSON.stringify(selectedCall.response_body_preview, null, 2) }}</pre>
           </div>
 

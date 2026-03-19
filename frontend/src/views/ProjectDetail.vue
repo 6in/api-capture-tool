@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useApi } from '../composables/useApi.js';
 import { useDialog } from '../composables/useDialog.js';
 
@@ -9,6 +9,18 @@ const dialog = useDialog();
 const project = ref(null);
 const showScenarioForm = ref(false);
 const scenarioForm = ref({ name: '', goal: '', precondition: '', expected_flow: '', save_auth: false });
+const endpointSearch = ref('');
+
+const filteredEndpoints = computed(() => {
+  const eps = project.value?.endpoints || [];
+  const q = endpointSearch.value.trim().toLowerCase();
+  if (!q) return eps;
+  return eps.filter(ep =>
+    ep.method.toLowerCase().includes(q) ||
+    ep.path_pattern.toLowerCase().includes(q) ||
+    (ep.category || '').toLowerCase().includes(q)
+  );
+});
 
 onMounted(async () => {
   project.value = await api.get(`/projects/${props.id}`);
@@ -41,13 +53,13 @@ function methodBadgeClass(method) {
 <template>
   <div v-if="project">
     <div class="mb-8">
-      <router-link to="/" style="color: #8b949e; font-size: 13px;">← プロジェクト一覧</router-link>
+      <router-link to="/" style="color: var(--color-text-muted); font-size: 13px;">← プロジェクト一覧</router-link>
     </div>
 
     <div class="flex-between mb-16">
       <div>
         <h1 style="font-size: 24px;">{{ project.name }}</h1>
-        <div style="color: #8b949e; font-size: 13px;">{{ project.base_url }}</div>
+        <div style="color: var(--color-text-muted); font-size: 13px;">{{ project.base_url }}</div>
       </div>
     </div>
 
@@ -83,7 +95,7 @@ function methodBadgeClass(method) {
           </span>
           <span>認証情報を保存する</span>
         </label>
-        <div style="color: #8b949e; font-size: 12px; margin-top: 4px;">
+        <div style="color: var(--color-text-muted); font-size: 12px; margin-top: 4px;">
           ONにすると、セッション終了時にCookie・ログイン状態を保存し、次回以降のセッションで自動復元します
         </div>
       </div>
@@ -97,27 +109,42 @@ function methodBadgeClass(method) {
         <div>
           <router-link :to="`/scenario/${s.id}`" style="font-weight: 600;">{{ s.name }}</router-link>
           <span :class="`status-${s.status}`" style="margin-left: 12px; font-size: 13px;">{{ s.status }}</span>
-          <div v-if="s.goal" style="color: #8b949e; font-size: 13px; margin-top: 4px;">{{ s.goal }}</div>
+          <div v-if="s.goal" style="color: var(--color-text-muted); font-size: 13px; margin-top: 4px;">{{ s.goal }}</div>
         </div>
         <button class="btn btn-danger" @click="deleteScenario(s.id)" style="font-size: 12px;">削除</button>
       </div>
     </div>
 
     <!-- Discovered Endpoints -->
-    <h2 class="section-title mt-12">発見済みAPI</h2>
+    <div class="flex-between mt-12 mb-8">
+      <h2 class="section-title" style="margin-bottom: 0;">発見済みAPI</h2>
+      <span v-if="project.endpoints?.length" style="color: var(--color-text-muted); font-size: 13px;">
+        {{ filteredEndpoints.length }}/{{ project.endpoints.length }} 件
+      </span>
+    </div>
+
+    <div v-if="project.endpoints?.length" class="mb-8">
+      <input
+        v-model="endpointSearch"
+        placeholder="APIを検索... (メソッド, パス, カテゴリ)"
+        style="width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--color-border); background: var(--color-bg-input); color: var(--color-text); font-size: 14px;"
+      />
+    </div>
+
     <div v-if="!project.endpoints?.length" class="card empty">まだAPIが検出されていません</div>
+    <div v-else-if="!filteredEndpoints.length" class="card empty">一致するAPIがありません</div>
 
     <table v-else style="width: 100%; border-collapse: collapse;">
       <thead>
-        <tr style="border-bottom: 1px solid #30363d;">
-          <th style="text-align: left; padding: 8px; color: #8b949e; font-size: 13px;">メソッド</th>
-          <th style="text-align: left; padding: 8px; color: #8b949e; font-size: 13px;">パスパターン</th>
-          <th style="text-align: left; padding: 8px; color: #8b949e; font-size: 13px;">カテゴリ</th>
-          <th style="text-align: right; padding: 8px; color: #8b949e; font-size: 13px;">呼出回数</th>
+        <tr style="border-bottom: 1px solid var(--color-border);">
+          <th style="text-align: left; padding: 8px; color: var(--color-text-muted); font-size: 13px;">メソッド</th>
+          <th style="text-align: left; padding: 8px; color: var(--color-text-muted); font-size: 13px;">パスパターン</th>
+          <th style="text-align: left; padding: 8px; color: var(--color-text-muted); font-size: 13px;">カテゴリ</th>
+          <th style="text-align: right; padding: 8px; color: var(--color-text-muted); font-size: 13px;">呼出回数</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="ep in project.endpoints" :key="ep.id" style="border-bottom: 1px solid #21262d;">
+        <tr v-for="ep in filteredEndpoints" :key="ep.id" style="border-bottom: 1px solid var(--color-border-row);">
           <td style="padding: 8px;"><span :class="methodBadgeClass(ep.method)">{{ ep.method }}</span></td>
           <td style="padding: 8px; font-family: monospace; font-size: 13px;">{{ ep.path_pattern }}</td>
           <td style="padding: 8px; font-size: 13px;">{{ ep.category }}</td>

@@ -141,7 +141,7 @@ const isPreviewTruncated = computed(() => {
 
 async function downloadResponseBody() {
   if (!selectedCall.value) return;
-  const url = `/api/sessions/${props.sessionId}/calls/${selectedCall.value.id}/response-body`;
+  const url = `/sessions/${props.sessionId}/calls/${selectedCall.value.id}/response-body`;
   try {
     const blob = await api.getBlob(url);
     const a = document.createElement('a');

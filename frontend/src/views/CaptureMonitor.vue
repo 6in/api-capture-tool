@@ -121,6 +121,16 @@ async function loadPage(p) {
 
 const totalPages = computed(() => Math.ceil(total.value / LIMIT));
 
+const callSearch = ref('');
+const filteredCalls = computed(() => {
+  const q = callSearch.value.trim().toLowerCase();
+  if (!q) return calls.value;
+  return calls.value.filter(c =>
+    c.url_path.toLowerCase().includes(q) ||
+    c.method.toLowerCase().includes(q)
+  );
+});
+
 const jsonCopied = ref(false);
 
 async function copyCallAsJson() {
@@ -181,11 +191,22 @@ async function copyCallAsJson() {
     <div class="flex gap-12" style="align-items: flex-start;">
       <!-- Call list -->
       <div style="flex: 1; min-width: 0;">
+        <div v-if="calls.length" class="flex-between mb-8">
+          <input
+            v-model="callSearch"
+            placeholder="URLを検索..."
+            style="flex: 1; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--color-border); background: var(--color-bg-input); color: var(--color-text); font-size: 14px;"
+          />
+          <span style="color: var(--color-text-muted); font-size: 13px; margin-left: 12px; white-space: nowrap;">
+            {{ filteredCalls.length }}/{{ calls.length }} 件
+          </span>
+        </div>
         <div ref="callListEl" class="card" style="max-height: 70vh; overflow-y: auto; padding: 0;">
           <div v-if="!calls.length" class="empty">APIコールを待っています...</div>
+          <div v-else-if="!filteredCalls.length" class="empty">一致するコールがありません</div>
 
           <div
-            v-for="call in calls" :key="call.id"
+            v-for="call in filteredCalls" :key="call.id"
             @click="selectCall(call)"
             :style="{
               padding: '8px 16px',

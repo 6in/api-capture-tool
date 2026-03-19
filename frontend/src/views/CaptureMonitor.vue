@@ -120,12 +120,42 @@ async function loadPage(p) {
 }
 
 const totalPages = computed(() => Math.ceil(total.value / LIMIT));
+
+const jsonCopied = ref(false);
+
+async function copyCallAsJson() {
+  if (!selectedCall.value) return;
+  const c = selectedCall.value;
+  const data = {
+    method: c.method,
+    url_path: c.url_path,
+    page_url: c.page_url || null,
+    query_params: c.query_params || {},
+    response_status: c.response_status,
+    duration_ms: c.duration_ms,
+    response_size_bytes: c.response_size_bytes,
+    request_headers: c.request_headers || {},
+    request_body: c.request_body || null,
+    response_headers: c.response_headers || {},
+    response_body_preview: c.response_body_preview || null,
+    endpoint_pattern: c.endpointPattern || null,
+    captured_at: c.captured_at,
+    memo: c.memo || null,
+  };
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+    jsonCopied.value = true;
+    setTimeout(() => { jsonCopied.value = false; }, 2000);
+  } catch {
+    dialog.alert('クリップボードへのコピーに失敗しました');
+  }
+}
 </script>
 
 <template>
   <div v-if="session">
     <div class="mb-8">
-      <router-link :to="`/scenario/${session.scenario?.id}`" style="color: #8b949e; font-size: 13px;">
+      <router-link :to="`/scenario/${session.scenario?.id}`" style="color: var(--color-text-muted); font-size: 13px;">
         ← {{ session.scenario?.name }}
       </router-link>
     </div>
@@ -159,9 +189,9 @@ const totalPages = computed(() => Math.ceil(total.value / LIMIT));
             @click="selectCall(call)"
             :style="{
               padding: '8px 16px',
-              borderBottom: '1px solid #21262d',
+              borderBottom: '1px solid var(--color-border-row)',
               cursor: 'pointer',
-              background: selectedCall?.id === call.id ? '#1c2128' : 'transparent',
+              background: selectedCall?.id === call.id ? 'var(--color-bg-selected)' : 'transparent',
             }"
           >
             <div class="flex-between">
@@ -178,7 +208,7 @@ const totalPages = computed(() => Math.ceil(total.value / LIMIT));
                 <span style="color: #8b949e; font-size: 12px; width: 60px; text-align: right;">
                   {{ call.duration_ms }}ms
                 </span>
-                <span style="color: #484f58; font-size: 12px;">
+                <span style="color: var(--color-text-faint); font-size: 12px;">
                   {{ formatDate(call.captured_at) }}
                 </span>
               </div>
@@ -197,7 +227,12 @@ const totalPages = computed(() => Math.ceil(total.value / LIMIT));
       <!-- Call detail panel -->
       <div v-if="selectedCall" style="width: 500px; flex-shrink: 0;">
         <div class="card" style="max-height: 70vh; overflow-y: auto;">
-          <h3 class="section-title">コール詳細</h3>
+          <div class="flex-between mb-8">
+            <h3 class="section-title" style="margin: 0;">コール詳細</h3>
+            <button class="btn" @click="copyCallAsJson" style="font-size: 12px; padding: 4px 10px;">
+              {{ jsonCopied ? 'コピー済み!' : 'JSONでコピー' }}
+            </button>
+          </div>
           <div class="mb-8">
             <span :class="methodClass(selectedCall.method)">{{ selectedCall.method }}</span>
             <span style="font-family: monospace; font-size: 13px; margin-left: 8px;">{{ selectedCall.url_path }}</span>
@@ -217,27 +252,27 @@ const totalPages = computed(() => Math.ceil(total.value / LIMIT));
 
           <div class="mb-8" v-if="selectedCall.query_params && Object.keys(selectedCall.query_params).length">
             <div style="color: #8b949e; font-size: 12px;">クエリパラメータ</div>
-            <pre style="background: #0d1117; padding: 8px; border-radius: 4px; font-size: 12px; overflow-x: auto;">{{ JSON.stringify(selectedCall.query_params, null, 2) }}</pre>
+            <pre style="background: var(--color-bg-input); padding: 8px; border-radius: 4px; font-size: 12px; overflow-x: auto;">{{ JSON.stringify(selectedCall.query_params, null, 2) }}</pre>
           </div>
 
           <div class="mb-8" v-if="selectedCall.request_headers && Object.keys(selectedCall.request_headers).length">
             <div style="color: #8b949e; font-size: 12px;">リクエストヘッダー</div>
-            <pre style="background: #0d1117; padding: 8px; border-radius: 4px; font-size: 12px; overflow-x: auto; max-height: 150px;">{{ JSON.stringify(selectedCall.request_headers, null, 2) }}</pre>
+            <pre style="background: var(--color-bg-input); padding: 8px; border-radius: 4px; font-size: 12px; overflow-x: auto; max-height: 150px;">{{ JSON.stringify(selectedCall.request_headers, null, 2) }}</pre>
           </div>
 
           <div class="mb-8" v-if="selectedCall.request_body">
             <div style="color: #8b949e; font-size: 12px;">リクエストボディ</div>
-            <pre style="background: #0d1117; padding: 8px; border-radius: 4px; font-size: 12px; overflow-x: auto; max-height: 200px;">{{ JSON.stringify(selectedCall.request_body, null, 2) }}</pre>
+            <pre style="background: var(--color-bg-input); padding: 8px; border-radius: 4px; font-size: 12px; overflow-x: auto; max-height: 200px;">{{ JSON.stringify(selectedCall.request_body, null, 2) }}</pre>
           </div>
 
           <div class="mb-8" v-if="selectedCall.response_headers && Object.keys(selectedCall.response_headers).length">
             <div style="color: #8b949e; font-size: 12px;">レスポンスヘッダー</div>
-            <pre style="background: #0d1117; padding: 8px; border-radius: 4px; font-size: 12px; overflow-x: auto; max-height: 150px;">{{ JSON.stringify(selectedCall.response_headers, null, 2) }}</pre>
+            <pre style="background: var(--color-bg-input); padding: 8px; border-radius: 4px; font-size: 12px; overflow-x: auto; max-height: 150px;">{{ JSON.stringify(selectedCall.response_headers, null, 2) }}</pre>
           </div>
 
           <div class="mb-8" v-if="selectedCall.response_body_preview">
             <div style="color: #8b949e; font-size: 12px;">レスポンスボディ（プレビュー）</div>
-            <pre style="background: #0d1117; padding: 8px; border-radius: 4px; font-size: 12px; overflow-x: auto; max-height: 300px;">{{ typeof selectedCall.response_body_preview === 'string' ? selectedCall.response_body_preview : JSON.stringify(selectedCall.response_body_preview, null, 2) }}</pre>
+            <pre style="background: var(--color-bg-input); padding: 8px; border-radius: 4px; font-size: 12px; overflow-x: auto; max-height: 300px;">{{ typeof selectedCall.response_body_preview === 'string' ? selectedCall.response_body_preview : JSON.stringify(selectedCall.response_body_preview, null, 2) }}</pre>
           </div>
 
           <div v-if="selectedCall.endpointPattern" class="mb-8">
@@ -251,7 +286,7 @@ const totalPages = computed(() => Math.ceil(total.value / LIMIT));
               :value="selectedCall.memo"
               @change="updateMemo($event.target.value)"
               placeholder="メモを入力"
-              style="width: 100%; padding: 6px 10px; background: #0d1117; border: 1px solid #30363d; border-radius: 4px; color: #e6edf3; font-size: 13px;"
+              style="width: 100%; padding: 6px 10px; background: var(--color-bg-input); border: 1px solid var(--color-border); border-radius: 4px; color: var(--color-text); font-size: 13px;"
             />
           </div>
         </div>

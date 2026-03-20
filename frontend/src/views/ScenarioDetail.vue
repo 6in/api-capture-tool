@@ -51,6 +51,13 @@ async function startCapture() {
   }
 }
 
+async function deleteSession(sessionId) {
+  const ok = await dialog.confirm('このセッションを削除しますか？キャプチャしたコール履歴もすべて削除されます。');
+  if (!ok) return;
+  await api.del(`/sessions/${sessionId}`);
+  scenario.value.sessions = scenario.value.sessions.filter(s => s.id !== sessionId);
+}
+
 function formatDate(d) {
   if (!d) return '-';
   return new Date(d).toLocaleString('ja-JP');
@@ -165,6 +172,7 @@ function formatDate(d) {
             <span v-if="s.memo"> · {{ s.memo }}</span>
           </div>
         </div>
+        <button class="btn" style="font-size: 12px; color: var(--color-danger, #f85149);" @click="deleteSession(s.id)">削除</button>
       </div>
     </div>
   </div>

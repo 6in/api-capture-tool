@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { readFile } from 'fs/promises';
+import { readFile, rm } from 'fs/promises';
 import pool from '../db.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -68,6 +68,19 @@ router.get('/:sessionId/calls/:callId/response-body', async (req, res) => {
   } catch {
     res.status(404).json({ error: 'Response body file not found' });
   }
+});
+
+// Delete session (and cascade captured_calls)
+router.delete('/:id', async (req, res) => {
+  const { rows } = await pool.query('SELECT id FROM sessions WHERE id = $1', [req.params.id]);
+  if (!rows.length) return res.status(404).json({ error: 'Not found' });
+
+  // Delete body files for this session
+  const bodyDir = resolve(__dirname, '../../../data/bodies', req.params.id);
+  await rm(bodyDir, { recursive: true, force: true });
+
+  await pool.query('DELETE FROM sessions WHERE id = $1', [req.params.id]);
+  res.status(204).send();
 });
 
 // Update call memo

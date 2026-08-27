@@ -12,6 +12,7 @@ import scenariosRouter from './routes/scenarios.js';
 import sessionsRouter from './routes/sessions.js';
 import endpointsRouter from './routes/endpoints.js';
 import captureRouter from './routes/capture.js';
+import openapiRouter from './routes/openapi.js';
 import { setWsBroadcast } from './worker-manager.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -34,6 +35,7 @@ app.use('/api/scenarios', scenariosRouter);
 app.use('/api/sessions', sessionsRouter);
 app.use('/api/endpoints', endpointsRouter);
 app.use('/api/capture', captureRouter);
+app.use('/api/openapi', openapiRouter);
 
 // Health check
 app.get('/api/health', async (req, res) => {

@@ -38,3 +38,47 @@ export function maskHeaders(headers) {
   }
   return masked;
 }
+
+export const MASK_VALUE = '***MASKED***';
+
+// Credential-like field-name tokens (matched after splitting camelCase/snake/kebab).
+const SENSITIVE_TOKENS = new Set([
+  'password', 'passwd', 'pwd', 'passphrase',
+  'secret', 'token', 'credential', 'credentials',
+  'otp', 'cvv', 'pin',
+]);
+// Combined forms that only appear when a key has no separators (e.g. "apikey").
+const SENSITIVE_JOINED = [
+  'apikey', 'secretkey', 'privatekey', 'accesstoken', 'refreshtoken', 'clientsecret',
+];
+
+function splitKey(key) {
+  return String(key)
+    .replace(/([a-z0-9])([A-Z])/g, '$1_$2') // camelCase -> snake_case
+    .split(/[^a-zA-Z0-9]+/)
+    .map((s) => s.toLowerCase())
+    .filter(Boolean);
+}
+
+// True when a JSON/query field name looks like a credential (password, token, secret…).
+// Uses tokenized matching to avoid false positives like "author"/"shipping".
+export function isSensitiveKey(key) {
+  const parts = splitKey(key);
+  if (parts.some((p) => SENSITIVE_TOKENS.has(p))) return true;
+  const joined = parts.join('');
+  return SENSITIVE_JOINED.some((t) => joined.includes(t));
+}
+
+// Recursively mask values whose key looks sensitive. Non-sensitive structure is preserved.
+export function maskBody(value, depth = 0) {
+  if (value == null || depth > 30) return value;
+  if (Array.isArray(value)) return value.map((v) => maskBody(v, depth + 1));
+  if (typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      out[k] = isSensitiveKey(k) ? MASK_VALUE : maskBody(v, depth + 1);
+    }
+    return out;
+  }
+  return value;
+}

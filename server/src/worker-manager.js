@@ -3,7 +3,7 @@ import { fileURLToPath } from 'url';
 import { dirname, resolve } from 'path';
 import { randomUUID } from 'crypto';
 import pool from './db.js';
-import { normalizePath, maskHeaders } from './normalize.js';
+import { normalizePath, maskHeaders, maskBody } from './normalize.js';
 import fs from 'fs/promises';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -233,8 +233,8 @@ async function handleApiCall(sessionId, call) {
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *`,
     [
       sessionId, endpoint.id, call.method, urlPath,
-      JSON.stringify(call.queryParams || {}), JSON.stringify(maskedReqHeaders),
-      call.requestBody ? JSON.stringify(call.requestBody) : null,
+      JSON.stringify(maskBody(call.queryParams || {})), JSON.stringify(maskedReqHeaders),
+      call.requestBody ? JSON.stringify(maskBody(call.requestBody)) : null,
       call.responseStatus, JSON.stringify(maskedResHeaders),
       bodyPath, bodyPreview ? JSON.stringify(bodyPreview) : null,
       call.responseSizeBytes || 0, call.durationMs || 0, call.pageUrl || '',

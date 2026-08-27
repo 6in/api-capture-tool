@@ -5,3 +5,4 @@ data/auth/
 .env
 *.log
 *.pid
+backups/
